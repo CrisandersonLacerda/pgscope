@@ -68,7 +68,10 @@ jobs:
           --health-retries 10
     env:
       PGPASSWORD: postgres
+      # PGSCOPE_TEST_DSN is read by the integration suite; PGSCOPE_DSN is what the
+      # CLI itself looks for, so the end-to-end steps below need it too.
       PGSCOPE_TEST_DSN: postgresql://postgres@localhost:5432/pgscope_test
+      PGSCOPE_DSN: postgresql://postgres@localhost:5432/pgscope_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
