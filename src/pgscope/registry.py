@@ -3,7 +3,7 @@
 A check is a small, self-contained unit: it declares what it needs (server
 version, extensions), runs read-only SQL, and turns rows into findings. Adding
 one is a matter of subclassing :class:`Check` and decorating it with
-:func:`register` - no wiring anywhere else.
+:func:`register`. There is no wiring to update anywhere else.
 """
 
 from __future__ import annotations

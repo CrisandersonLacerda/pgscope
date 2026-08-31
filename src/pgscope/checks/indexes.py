@@ -119,8 +119,9 @@ class UnusedIndexes(Check):
         description="Non-constraint indexes with no recorded scans since the last stats reset.",
         rationale=(
             "Every index is paid for on each INSERT, UPDATE and DELETE, and again during "
-            "VACUUM. An index nothing reads is pure overhead - but the counters are only "
-            "as old as the last statistics reset, so read the window before dropping."
+            "VACUUM. An index nothing reads is pure overhead. Just remember the counters "
+            "are only as old as the last statistics reset, so check the window before "
+            "you drop anything."
         ),
     )
 
@@ -240,7 +241,7 @@ class InvalidIndexes(Check):
         description="Indexes marked not valid or not ready in pg_index.",
         rationale=(
             "A failed CREATE INDEX CONCURRENTLY leaves an invalid index behind. The planner "
-            "ignores it, but writes still maintain it - the worst of both worlds."
+            "ignores it, but writes still maintain it, which is the worst of both worlds."
         ),
     )
 

@@ -182,8 +182,8 @@ class StaleStatistics(Check):
         description="Sizeable tables not analysed recently, or never analysed at all.",
         rationale=(
             "The planner picks join orders and access paths from these statistics. When "
-            "they are stale, a good query plan silently turns into a bad one - typically "
-            "after a bulk load, which is exactly when nobody runs ANALYZE."
+            "they are stale, a good query plan silently turns into a bad one. It usually "
+            "happens after a bulk load, which is exactly when nobody runs ANALYZE."
         ),
     )
 
@@ -392,7 +392,7 @@ class TableBloat(Check):
         rationale=(
             "Bloat is space a table holds but does not use, left behind by updates and "
             "deletes. This check measures it instead of estimating it from statistics, "
-            "which is accurate but reads the table - hence opt-in."
+            "which is accurate but reads the table, so it has to be asked for."
         ),
         requires_extensions=("pgstattuple",),
         expensive=True,

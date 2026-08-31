@@ -67,25 +67,25 @@ class MyCheck(Check):
 
 What the review will look for:
 
-- **Read-only.** `SELECT` only. Never `pg_terminate_backend`, never DDL. Remediation
-  is text for a human to run, not something the tool executes.
-- **Parameters, not string formatting.** Values reach SQL through `%s` placeholders.
-  The one exception is a generated list of placeholders, never a value.
-- **Thresholds in `config.py`.** No magic numbers inside a check. If a site might
-  reasonably want a different limit, it belongs in `Thresholds`.
-- **Honest severity.** `CRITICAL` means the database is at risk now. Reserve it.
-  When in doubt, one level lower.
-- **Degrade, do not fail.** If the check needs an extension, a version or a role,
-  declare it in `meta` or override `skip_reason` so the scan reports why it did
-  not run.
-- **Tests.** A verdict test in `tests/test_checks.py` using `ScriptedConnection`
-  (no database required), and, if the SQL is non-trivial, coverage from the
-  integration suite.
-- **Evidence a human can act on.** Table names, sizes, and where useful, the exact
-  statement to run. Raw counters without context are not evidence.
+- **Read-only.** `SELECT` only. No `pg_terminate_backend`, no DDL. Remediation is
+  text a human runs; the tool never runs it.
+- **Placeholders instead of string formatting.** Values reach SQL through `%s`. The
+  one thing that gets built as a string is a list of placeholders, never a value.
+- **Thresholds in `config.py`.** No magic numbers inside a check. If somebody could
+  reasonably want a different limit, put it in `Thresholds`.
+- **Honest severity.** `CRITICAL` means the database is at risk right now, so keep it
+  for those cases. If you are unsure, go one level lower.
+- **Degrade instead of failing.** If your check needs an extension, a server version
+  or a role, declare it in `meta` or override `skip_reason`, so the scan can say why
+  it did not run.
+- **Tests.** A verdict test in `tests/test_checks.py` using `ScriptedConnection`, no
+  database required. If the SQL is at all tricky, cover it in the integration suite
+  as well.
+- **Evidence somebody can act on.** Table names, sizes, and where it helps, the exact
+  statement to run. A raw counter with no context does not help anyone.
 
 ## Style
 
-`ruff` and `mypy --strict` are enforced in CI. Comments explain why, not what;
-if a SQL fragment is subtle (a prefix match on `indkey`, for instance), say so in
-a comment rather than leaving the next reader to work it out.
+`ruff` and `mypy --strict` run in CI. Write comments about why the code does
+something, not what it does. If a SQL fragment is subtle, like the prefix match on
+`indkey`, leave a note instead of making the next person work it out.

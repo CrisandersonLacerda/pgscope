@@ -64,7 +64,7 @@ class TestShortenSql:
     def test_truncates_with_an_ellipsis(self) -> None:
         result = shorten_sql("SELECT " + "x" * 300, limit=40)
         assert len(result) == 40
-        assert result.endswith("…")
+        assert result.endswith("...")
 
     def test_keeps_short_statements_intact(self) -> None:
         assert shorten_sql("SELECT 1") == "SELECT 1"

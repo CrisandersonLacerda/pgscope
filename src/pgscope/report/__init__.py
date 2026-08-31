@@ -1,7 +1,7 @@
 """Renderers.
 
-Checks produce data; these modules decide how it looks. Adding an output format
-means adding a module here, not touching a single check.
+Checks produce data; these modules decide how it looks. To add an output format
+you add a module here and leave every check alone.
 """
 
 from pgscope.report.html import render_html

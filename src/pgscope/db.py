@@ -1,8 +1,8 @@
 """Connection handling and server introspection.
 
-pgscope is strictly read-only, and that is enforced rather than merely intended:
-the session is opened read-only, a statement timeout bounds every query, and no
-check issues anything other than a ``SELECT``.
+pgscope is strictly read-only, and the code enforces it instead of just assuming
+it: the session is opened read-only, every query runs under a statement timeout,
+and no check issues anything other than a ``SELECT``.
 """
 
 from __future__ import annotations
@@ -80,7 +80,7 @@ def connect(
     try:
         with conn.cursor() as cur:
             # SET does not accept parameters, so the timeout goes through set_config,
-            # which does - no string interpolation into SQL anywhere in this codebase.
+            # which does. No string interpolation into SQL anywhere in this codebase.
             cur.execute("SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY")
             cur.execute(
                 "SELECT set_config('statement_timeout', %s, false),"

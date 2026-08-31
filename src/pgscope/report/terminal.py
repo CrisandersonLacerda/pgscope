@@ -1,8 +1,8 @@
 """Terminal rendering.
 
 The layout answers three questions in order: is anything on fire, what exactly,
-and what should I run. Evidence tables are truncated on screen - the full data
-is always in the JSON and HTML outputs.
+and what should I run. Evidence tables get truncated on screen; the full data is
+always there in the JSON and HTML outputs.
 """
 
 from __future__ import annotations

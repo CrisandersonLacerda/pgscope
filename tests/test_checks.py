@@ -1,8 +1,8 @@
 """Check verdicts, driven by synthetic rows.
 
-These tests are about judgement, not SQL: given a row set, does the check fire,
-and at the right severity? The SQL itself is exercised by the integration suite
-against real servers.
+These tests cover judgement rather than SQL. Given a set of rows, does the check
+fire, and at the right severity? The SQL itself gets exercised by the integration
+suite against real servers.
 """
 
 from __future__ import annotations

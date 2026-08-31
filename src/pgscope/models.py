@@ -1,9 +1,9 @@
 """Core data model shared by checks, renderers and the CLI.
 
-Everything the scanner produces is a plain, JSON-serialisable dataclass. Checks
-never print, never write to the database and never decide how output looks -
-they only return :class:`Finding` objects. That separation is what makes the
-terminal, HTML and JSON renderers interchangeable.
+Everything the scanner produces is a plain, JSON-serialisable dataclass. A check
+never prints anything and never decides how output should look. It just returns
+:class:`Finding` objects, which is why the terminal, HTML and JSON renderers can
+be swapped for each other.
 """
 
 from __future__ import annotations

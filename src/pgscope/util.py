@@ -60,7 +60,7 @@ def shorten_sql(sql: str | None, limit: int = 160) -> str:
     collapsed = " ".join(sql.split())
     if len(collapsed) <= limit:
         return collapsed
-    return collapsed[: limit - 1].rstrip() + "…"
+    return collapsed[: limit - 3].rstrip() + "..."
 
 
 def qualified(schema: str | None, name: str) -> str:

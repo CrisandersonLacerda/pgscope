@@ -1,8 +1,8 @@
 """Scan orchestration.
 
 The runner is deliberately dumb: it decides whether a check may run, times it,
-and catches its failures. One broken check must never abort a scan - a DBA
-looking at a production incident should still get the other sixteen answers.
+and catches its failures. One broken check must never abort a scan, because
+somebody looking at a production incident still needs the other sixteen answers.
 """
 
 from __future__ import annotations

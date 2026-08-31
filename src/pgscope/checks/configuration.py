@@ -1,8 +1,8 @@
 """Configuration audit.
 
-This check reads no tables: it works from the settings already collected into
-:class:`~pgscope.models.ServerContext`. Rules are declarative so that adding one
-is a single tuple, and so that the reasoning stays visible in the report.
+This check reads no tables. It works from the settings already collected into
+:class:`~pgscope.models.ServerContext`. Each rule is a single tuple, which keeps
+adding one cheap and keeps the reasoning visible in the report.
 """
 
 from __future__ import annotations
@@ -87,8 +87,8 @@ _RULES: tuple[Rule, ...] = (
         "shared_buffers",
         Severity.MEDIUM,
         _default_shared_buffers,
-        "shared_buffers is at or below the 128 MB default, which is a packaging default "
-        "rather than a sizing decision.",
+        "shared_buffers is at or below the 128 MB default, which usually means nobody "
+        "has sized it for this machine yet.",
         "A common starting point is 25% of system RAM, then measure the cache hit ratio.",
     ),
     Rule(
@@ -128,9 +128,9 @@ class ConfigurationAudit(Check):
         category=Category.CONFIGURATION,
         description="Checks durability, visibility and sizing settings against known-good values.",
         rationale=(
-            "Most configuration incidents are not exotic: durability turned off during a "
-            "load test and never turned back on, or a server still running the defaults "
-            "from the distribution package."
+            "The configuration problems that cause real incidents are usually dull ones. "
+            "Durability switched off for a load test and never switched back on, or a "
+            "server still running whatever the distribution package shipped."
         ),
     )
 
