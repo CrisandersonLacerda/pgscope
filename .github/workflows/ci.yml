@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  lint:
+    name: lint and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: ruff
+        run: ruff check --output-format=github .
+      - name: mypy
+        run: mypy
+
+  test:
+    name: unit (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: pytest
+        run: pytest --cov --cov-report=term-missing
+
+  integration:
+    name: integration (PostgreSQL ${{ matrix.postgres }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ["14", "16", "17"]
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: pgscope_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+      PGSCOPE_TEST_DSN: postgresql://postgres@localhost:5432/pgscope_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+
+      - name: Seed a database with problems worth finding
+        run: psql -h localhost -U postgres -d pgscope_test -v ON_ERROR_STOP=1 -f tests/fixtures/seed.sql
+
+      - name: Run the integration suite
+        run: pytest -m integration -v
+
+      - name: Scan the seeded database end to end
+        run: |
+          # --fail-on never: the fixture is deliberately unhealthy, so findings are expected.
+          pgscope scan --fail-on never
+          pgscope scan --fail-on never --include-expensive --format json --output scan.json
+          pgscope scan --fail-on never --format html --output report.html
+          python -c "import json; d=json.load(open('scan.json')); assert d['checks'], 'no checks ran'; print(d['summary'])"
+
+      - name: Verify the exit code contract
+        run: |
+          # The fixture plants a sequence at 97% of its range, so a critical finding is certain.
+          set +e
+          pgscope scan --fail-on critical --quiet > /dev/null
+          code=$?
+          set -e
+          test "$code" = "1" || { echo "expected exit 1 on critical findings, got $code"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-pg${{ matrix.postgres }}
+          path: |
+            report.html
+            scan.json
+          if-no-files-found: ignore

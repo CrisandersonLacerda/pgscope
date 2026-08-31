@@ -1,0 +1,11 @@
+# Thresholds lowered so the seeded fixture triggers checks that normally need
+# production-sized tables. Not a recommended configuration for a real server.
+[thresholds]
+unused_index_min_bytes = 1048576
+seq_scan_min_rows = 10000
+dead_tuple_min_rows = 1000
+dead_tuple_ratio_warn = 0.05
+bloat_min_bytes = 1048576
+bloat_ratio_warn = 0.10
+fk_index_min_rows = 100
+stale_analyze_days = 0
